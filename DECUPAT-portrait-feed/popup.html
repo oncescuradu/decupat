@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="elven-silver">
+<head>
+  <meta charset="utf-8">
+  <title>DECUPAT</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="popup-next.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="signature-logo" role="img" aria-label="DECUPAT Creative Capture Studio"></span><span class="public-version">v1.3.0</span></div>
+    <button id="open-studio" class="studio-btn" type="button" title="Open Full Studio (Alt+Shift+D)">
+      Open Studio ↗
+    </button>
+  </header>
+
+  <main>
+    <button id="toggle-bar" class="bar-toggle-btn" type="button" role="switch" aria-checked="false" title="Show or hide Floating Bar on this page (Alt+Shift+B)">
+      <span class="bar-toggle-label">Floating Bar</span><span class="bar-toggle-track" aria-hidden="true"><span class="bar-toggle-thumb"></span></span>
+    </button>
+
+    <div class="popup-section-heading"><div><strong>Quick actions</strong><span>Choose what you want to create</span></div></div>
+    <div class="quick-actions">
+      <button id="capture-post" class="action-card" type="button">
+        <span class="action-icon icon-post" aria-hidden="true"></span>
+        <span><strong>Post Capture</strong><small>Hover &amp; click post</small></span>
+      </button>
+      <button id="quick-capture" class="action-card" type="button">
+        <span class="action-icon icon-page" aria-hidden="true"></span>
+        <span><strong>Full Page</strong><small>Scroll &amp; stitch</small></span>
+      </button>
+      <button id="open-branding" class="action-card" type="button">
+        <span class="action-icon icon-brand" aria-hidden="true"></span>
+        <span><strong>Branding</strong><small>Footer &amp; export</small></span>
+      </button>
+      <button id="video-capture" class="action-card" type="button">
+        <span class="action-icon icon-video" aria-hidden="true"></span>
+        <span><strong>Video Capture</strong><small id="video-source">Open a video to get started</small></span>
+      </button>
+    </div>
+
+    <section id="capture-progress" hidden aria-label="Capture progress">
+      <strong id="capture-progress-label">Capturing…</strong>
+      <span id="capture-progress-count">0 / 0</span>
+      <progress id="capture-progress-bar" max="100" value="0"></progress>
+    </section>
+
+    <section id="settings">
+      <div class="popup-section-heading popup-video-heading"><div><strong>Video clip</strong><span>Choose your moments</span></div></div>
+      <div class="modes" aria-label="Capture mode">
+        <button id="range-mode" type="button" aria-pressed="true">Time range</button>
+        <button id="now-mode" type="button" aria-pressed="false">Live / From now</button>
+      </div>
+
+      <div id="range-fields" class="inputs">
+        <label>START TIME
+          <input id="start" value="00:00:00" placeholder="hh:mm:ss" maxlength="8" autocomplete="off" spellcheck="false">
+          <button class="here" id="start-here" type="button">Start here</button>
+        </label>
+        <label>END TIME
+          <input id="end" value="00:00:00" placeholder="hh:mm:ss" maxlength="8" autocomplete="off" spellcheck="false">
+          <button class="here" id="end-here" type="button">End here</button>
+        </label>
+      </div>
+
+      <div id="now-fields" hidden>
+        <label>DURATION
+          <input id="length" value="00:00:30" placeholder="hh:mm:ss" maxlength="8">
+        </label>
+      </div>
+
+      <div class="duration">
+        <span>Clip duration <small>· HH:MM:SS</small></span>
+        <strong id="duration">00:00:00</strong>
+      </div>
+
+      <label class="file-label">FILE NAME
+        <input id="filename" placeholder="Automatic video title.mp4" maxlength="100" autocomplete="off" spellcheck="false">
+      </label>
+
+      <label class="file-label">RECORDING QUALITY
+        <select id="quality" aria-label="Recording quality">
+          <option value="balanced">Balanced · smaller file</option>
+          <option value="high" selected>High · recommended</option>
+          <option value="maximum">Maximum · larger file</option>
+        </select>
+      </label>
+
+      <button id="record" class="primary">Download Clip</button>
+      <p class="hint">Local-first processing · No AI · Interval remembered.</p>
+    </section>
+
+    <section id="progress" hidden aria-label="Recording progress">
+      <p class="recording-label" id="phase">● Recording</p>
+      <div class="clock">
+        <strong id="elapsed">00:00:00</strong>
+        <span id="total">/ 00:00:00</span>
+      </div>
+      <progress id="bar" max="100" value="0"></progress>
+      <p id="remaining">Preparing…</p>
+      <button id="stop" class="secondary">■ &nbsp; Stop &amp; save</button>
+    </section>
+
+    <p id="status" role="status" aria-live="polite">Ready when you are.</p>
+  </main>
+
+  <script src="themes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

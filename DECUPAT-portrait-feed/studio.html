@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en" data-theme="elven-silver">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DECUPAT — Creative Capture Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="studio-next.css">
+  <link rel="stylesheet" href="studio-reference.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand"><span class="signature-logo" role="img" aria-label="DECUPAT Creative Capture Studio"></span><span class="public-version">v1.3.0</span></div>
+      <span class="studio-header-title">Creative Capture Studio</span>
+      <div class="workspace-picker">
+        <select id="workspace-select" title="Active Workspace" aria-label="Active Workspace"></select>
+        <button id="ws-quick-new" class="btn-ghost btn-sm" type="button" title="Create Workspace">+</button>
+      </div>
+    </div>
+
+    <nav class="studio-nav" aria-label="Full Studio sections">
+      <button data-module="home" type="button">Home</button>
+      <button data-module="capture" aria-current="page" type="button">Capture Studio</button>
+      <button data-module="article" type="button">Article Studio</button>
+      <button data-module="video" type="button">Video Studio</button>
+      <button data-module="branding" type="button">Branding Studio</button>
+      <button data-module="watermark" type="button">Watermark Studio</button>
+      <button data-module="projects" type="button">Projects</button>
+      <button data-module="library" type="button">Library</button>
+      <button id="nav-settings" type="button">Settings</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="badge-local">Local First · No AI</span>
+      <button id="tools-toggle" class="btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="panel-capture">☷ Tools</button>
+      <select id="theme-select" aria-label="Theme">
+        <option value="system">Follow System</option>
+        <optgroup label="Signature">
+          <option value="soft-crimson">Soft Crimson</option><option value="elven-silver">Elven Silver</option><option value="dark-forest">Dark Forest Green</option><option value="champagne-gold">Champagne Gold</option><option value="graphite">Graphite</option>
+        </optgroup>
+        <optgroup label="Atmosphere">
+          <option value="deep-ocean">Deep Ocean</option><option value="nordic-ice">Nordic Ice</option><option value="polar-mint">Polar Mint</option><option value="arctic-graphite">Arctic Graphite</option><option value="arctic-night">Arctic Night</option><option value="aurora">Aurora Borealis</option><option value="cloud-cobalt">Cloud &amp; Cobalt</option><option value="obsidian-fire">Obsidian Fire</option><option value="atlantic-gold">Atlantic Gold</option>
+        </optgroup>
+        <optgroup label="Prestige"><option value="midnight-royale">Midnight Royale</option><option value="the-don">The Don</option></optgroup>
+      </select>
+      <button id="open-settings-btn" class="btn-ghost btn-sm" type="button" title="Settings, Save Folder &amp; Changelog">⚙ Settings</button>
+    </div>
+  </header>
+  <div id="tools-scrim" hidden></div>
+
+  <main class="studio-main">
+    <section id="panel-home" class="home-panel" hidden>
+      <div class="home-heading"><span class="panel-label">CREATIVE CAPTURE STUDIO</span><h1>Everything starts with a capture.</h1><p>Choose a tool and create something worth sharing.</p></div>
+      <div class="home-grid">
+        <button class="home-action" data-go="capture" type="button"><strong>Capture a post</strong><span>Open Capture Studio</span></button>
+        <button class="home-action" data-go="article" type="button"><strong>Capture an article</strong><span>Open Article Studio</span></button>
+        <button class="home-action" data-go="video" type="button"><strong>Clip a video</strong><span>Open Video Studio</span></button>
+        <button class="home-action" data-go="branding" type="button"><strong>Add branding</strong><span>Customize your layout</span></button>
+        <button class="home-action" data-go="watermark" type="button"><strong>Add a watermark</strong><span>Protect and personalize images</span></button>
+        <button class="home-action" data-go="library" type="button"><strong>Open Library</strong><span>Browse saved projects</span></button>
+      </div>
+    </section>
+    <!-- ==================== 1. CAPTURE STUDIO ==================== -->
+    <section id="panel-capture" class="studio-grid">
+      <aside class="side-panel">
+        <div class="panel-label">TOOLS</div>
+
+        <div class="tool-group">
+          <label class="field-label">Open a page to capture</label>
+          <div class="row-gap">
+            <input id="cap-url-input" type="url" placeholder="Article, image or social post URL">
+            <button id="cap-url-go" class="btn-primary btn-sm" type="button">Detect</button>
+          </div>
+          <div id="cap-url-detected" class="hint-text" hidden></div>
+          <p class="hint-text">On the page, open Floating Bar → Capture → Articles, Images or Social Post.</p>
+        </div>
+
+        <hr>
+        <div class="panel-label">CAPTURE MODE</div>
+        <div class="mode-pills" id="capture-submodes">
+          <button data-sub="screenshot" aria-pressed="true" type="button">Images · Posts · Articles</button>
+          <button data-sub="ads" aria-pressed="false" type="button">Ad Creative</button>
+        </div>
+
+        <div id="cap-editing-tools" class="tool-group">
+          <hr>
+          <div class="panel-label">EDITING TOOLS</div>
+          <div class="row-gap">
+            <select id="ss-tool" class="flex-1">
+              <option value="none">Pan / View</option>
+              <option value="crop">Manual Crop (Select Area)</option>
+              <option value="blur">Privacy Blur</option>
+              <option value="background">Custom Background</option>
+              <option value="arrow">Arrow</option>
+              <option value="highlight">Highlight</option>
+              <option value="text">Text Note</option>
+            </select>
+            <input id="ss-tool-color" type="color" value="#C94B52" title="Annotation color">
+          </div>
+          <div id="ss-crop-actions" class="row-gap" hidden>
+            <button id="ss-crop-apply" class="btn-primary btn-sm" type="button" disabled>Apply Crop</button>
+            <button id="ss-crop-cancel" class="btn-ghost btn-sm" type="button">Cancel</button>
+            <button id="ss-crop-reset" class="btn-ghost btn-sm" type="button" disabled>Reset</button>
+          </div>
+          <div class="row-gap">
+            <button id="ss-undo" class="btn-ghost btn-sm flex-1" type="button">Undo</button>
+            <button id="ss-redo" class="btn-ghost btn-sm flex-1" type="button">Redo</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="center-canvas">
+        <div class="capture-heading">
+          <div><h1>Capture Studio</h1><p>Capture, compose and create social media content.</p></div>
+          <div class="capture-actions">
+            <button id="capture-paste-url" class="btn-ghost btn-sm" type="button">↗ Paste URL</button>
+            <button id="capture-paste-image" class="btn-ghost btn-sm" type="button">▣ Paste Image</button>
+            <button id="capture-current-tab" class="btn-ghost btn-sm" type="button">▤ Capture Tab</button>
+            <label class="btn-ghost btn-sm file-btn">↑ Upload<input id="capture-upload" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+          </div>
+        </div>
+        <div class="canvas-header">
+          <span class="panel-label">PREVIEW</span>
+          <div id="stage-quick-bar" class="stage-quick-bar" role="toolbar" aria-label="Post-capture crop and manual adjustment">
+            <button id="qbar-crop" class="btn-ghost btn-sm" type="button" title="Interactive 8-handle Crop">✂ Crop SS</button>
+            <button id="qbar-adjust" class="btn-ghost btn-sm" aria-pressed="true" type="button" title="Drag to move the screenshot">✥ Adjust</button>
+            <span class="qbar-sep" aria-hidden="true"></span>
+            <button id="qbar-fill" class="btn-ghost btn-sm" type="button" title="Fill entire surface (Cover, no margins)">Fill</button>
+            <button id="qbar-fit-width" class="btn-ghost btn-sm" type="button" title="Match exact canvas width">Fit Width</button>
+            <button id="qbar-fit-all" class="btn-ghost btn-sm" type="button" title="Show full screenshot (Contain)">Fit All</button>
+            <button id="qbar-center" class="btn-ghost btn-sm" type="button" title="Center screenshot">Center</button>
+            <button id="qbar-apply-crop" class="btn-primary btn-sm" type="button" hidden>✓ Apply Crop</button>
+            <button id="qbar-cancel-crop" class="btn-ghost btn-sm" type="button" hidden>Cancel</button>
+            <button id="qbar-reset-orig" class="btn-ghost btn-sm" type="button" hidden title="Restore uncropped original">↺ Original</button>
+          </div>
+          <span id="capture-dims-badge" class="mono-badge">1080 × 1350</span>
+        </div>
+
+        <div id="capture-format-placement"></div>
+
+        <div id="studio-capture-progress" class="studio-capture-progress" hidden role="status">
+          <span id="studio-capture-progress-label">Preparing capture…</span>
+          <progress id="studio-capture-progress-bar" max="100" value="0"></progress>
+        </div>
+
+        <!-- Sub-view: Screenshot / Post Canvas -->
+        <div id="subview-screenshot" class="canvas-stage">
+          <div class="capture-tool-rail" role="toolbar" aria-label="Capture editing tools">
+            <button type="button" data-rail-tool="none" aria-label="Move image" title="Move image" aria-pressed="true">↖</button>
+            <button type="button" data-rail-tool="crop" aria-label="Crop" title="Crop" aria-pressed="false">⌗</button>
+            <button type="button" data-rail-tool="text" aria-label="Text note" title="Text note" aria-pressed="false">T</button>
+            <button type="button" data-rail-tool="background" aria-label="Custom background" title="Custom background" aria-pressed="false">▧</button>
+            <button type="button" data-rail-tool="blur" aria-label="Privacy blur" title="Privacy blur" aria-pressed="false">◌</button>
+            <span class="capture-rail-divider"></span>
+            <button type="button" data-rail-action="ss-undo" aria-label="Undo annotation" title="Undo annotation">↶</button>
+            <button type="button" data-rail-action="ss-redo" aria-label="Redo annotation" title="Redo annotation">↷</button>
+          </div>
+          <div id="screenshot-article-actions" class="row-gap" hidden>
+            <button id="art-copy-text" class="btn-ghost btn-sm" type="button">Copy Text</button>
+            <button id="art-gen-carousel" class="btn-ghost btn-sm" type="button">Generate Carousel</button>
+            <button id="art-export-zip" class="btn-ghost btn-sm" type="button">Export Carousel ZIP</button>
+            <button id="art-export-pdf" class="btn-ghost btn-sm" type="button">Export PDF</button>
+          </div>
+          <div id="article-carousel-settings" class="article-carousel-settings" hidden>
+            <label>Format <select id="art-slide-format"><option value="portrait">Portrait · 1080 × 1350</option><option value="square">Square · 1080 × 1080</option></select></label>
+            <label>Background <input id="art-slide-bg" type="color" value="#F1F5F8"></label>
+            <label>Text <input id="art-slide-ink" type="color" value="#17232E"></label>
+            <label>Accent <input id="art-slide-accent" type="color" value="#9EB5C8"></label>
+            <label>Slide file <select id="art-slide-file-type"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></label>
+            <label>Text size <input id="art-slide-font" type="range" min="30" max="52" value="42"><span id="art-slide-font-value">42 px</span></label>
+            <label class="checkbox-row"><input id="art-slide-images" type="checkbox" checked> Include article images</label>
+            <label class="checkbox-row"><input id="art-slide-brand" type="checkbox"> Show workspace brand name</label>
+            <label class="checkbox-row"><input id="art-slide-watermark" type="checkbox"> Apply watermark layers</label>
+            <button id="art-slide-use-theme" class="btn-ghost btn-sm" type="button">Use theme colors</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="studio-canvas" width="1080" height="1440"></canvas>
+            <span id="capture-guide-x" class="capture-center-guide capture-center-guide-x" hidden aria-hidden="true"></span>
+            <span id="capture-guide-y" class="capture-center-guide capture-center-guide-y" hidden aria-hidden="true"></span>
+            <span id="capture-guard-top" class="capture-move-guard" hidden aria-hidden="true"></span>
+            <span id="capture-guard-bottom" class="capture-move-guard" hidden aria-hidden="true"></span>
+            <div id="safe-area-overlay" class="safe-area" hidden>Safe Area (Stories / Reels / TikTok)</div>
+          </div>
+          <div id="integrity-bar" class="meta-bar">Integrity SHA-256: —</div>
+          <div id="article-carousel-wrap" class="carousel-grid mt-12" hidden></div>
+        </div>
+
+        <!-- Sub-view: Article / Press Clipper -->
+        <div id="subview-article" class="article-stage" hidden>
+          <div class="row-between mb-12">
+            <div class="segmented" id="article-view-mode" style="max-width:260px">
+              <button data-amode="clean" aria-pressed="true" type="button">Reader View</button>
+              <button data-amode="original" aria-pressed="false" type="button">Open Source</button>
+            </div>
+            <div class="row-gap">
+              <button id="art-save-lib" class="btn-primary btn-sm" type="button">Save to Projects</button>
+            </div>
+          </div>
+          <div id="article-preview" class="card">
+            <p class="muted">Use <strong>Articles</strong> from the Floating Bar, then hover and click the article body.</p>
+          </div>
+        </div>
+
+        <!-- Sub-view: Ad Creative Capture & Comparison -->
+        <div id="subview-ads" class="ads-stage" hidden>
+          <div class="grid-2">
+            <div class="card form-stack">
+              <strong>Log Ad Creative (iSpot.tv &amp; Compatible)</strong>
+              <div class="row-gap">
+                <label>Brand<input id="ad-brand" placeholder="Brand name"></label>
+                <label>Title<input id="ad-title" placeholder="Spot title"></label>
+              </div>
+              <div class="row-gap">
+                <label>Duration (sec)<input id="ad-duration" type="number" value="30"></label>
+                <label>Platform<input id="ad-platform" value="iSpot.tv"></label>
+              </div>
+              <label>Resolution<input id="ad-res" value="1920 × 1080"></label>
+              <label>Source URL<input id="ad-url" placeholder="https://..."></label>
+              <button id="ad-save-btn" class="btn-primary" type="button">Save Ad to Projects</button>
+            </div>
+            <div class="card form-stack">
+              <strong>Creative Comparison (2 Spots)</strong>
+              <div class="row-gap">
+                <select id="ad-cmp-a" class="flex-1"></select>
+                <select id="ad-cmp-b" class="flex-1"></select>
+              </div>
+              <div id="ad-cmp-result" class="muted">Save at least 2 ads to compare duration, format, and resolution.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-panel">
+        <div class="inspector-shortcuts" aria-label="Capture tools">
+          <button id="inspector-canvas" type="button">Canvas</button>
+          <button id="inspector-export" type="button">Export</button>
+        </div>
+        <div class="panel-label">CAPTURE SETTINGS</div>
+        <div class="form-stack">
+          <div class="output-formats" role="group" aria-label="Output format">
+            <button type="button" data-output-preset="ig-portrait" aria-pressed="true"><strong>Portrait</strong><span>4:5 · 1080 × 1350</span></button>
+            <button type="button" data-output-preset="ig-stories" aria-pressed="false"><strong>Story</strong><span>9:16 · 1080 × 1920</span></button>
+            <button type="button" data-output-preset="ig-square" aria-pressed="false"><strong>Square</strong><span>1:1 · 1080 × 1080</span></button>
+            <button type="button" data-output-preset="landscape-hd" aria-pressed="false"><strong>Landscape</strong><span>16:9 · 1920 × 1080</span></button>
+            <button type="button" data-output-preset="original" aria-pressed="false"><strong>Original</strong><span>Native size</span></button>
+          </div>
+          <label>Format / Preset
+            <select id="ss-preset">
+              <option value="auto">Auto Adapt Surface (1080 × Auto)</option>
+              <option value="original">Original (Native Resolution)</option>
+              <option value="gunmetal-square">Square + footer (1080 × 1440)</option>
+              <option value="gunmetal-portrait">Portrait + footer (1080 × 1890)</option>
+              <option value="ig-square">Instagram Square (1080 × 1080)</option>
+              <option value="ig-portrait" selected>Instagram Portrait (1080 × 1350)</option>
+              <option value="ig-stories">Instagram Stories (1080 × 1920)</option>
+              <option value="ig-reels">Instagram Reels Cover (1080 × 1920)</option>
+              <option value="tiktok">TikTok (1080 × 1920)</option>
+              <option value="fb-stories">Facebook Stories (1080 × 1920)</option>
+              <option value="li-square">LinkedIn Square (1200 × 1200)</option>
+              <option value="li-land">LinkedIn Landscape (1200 × 627)</option>
+              <option value="x-land">X Landscape (1600 × 900)</option>
+              <option value="yt-thumb">YouTube Thumbnail (1280 × 720)</option>
+              <option value="landscape-hd">Landscape (1920 × 1080)</option>
+              <option value="custom">Custom Size</option>
+            </select>
+          </label>
+          <div id="ss-custom-size" class="row-gap" hidden>
+            <label>Width<input id="ss-custom-w" type="number" value="1080"></label>
+            <label>Height<input id="ss-custom-h" type="number" value="1080"></label>
+            <label class="checkbox-row"><input id="ss-custom-lock" type="checkbox"> Lock aspect ratio</label>
+            <button id="ss-custom-swap" class="btn-ghost btn-sm" type="button">Swap dimensions</button>
+            <button id="ss-custom-reset" class="btn-ghost btn-sm" type="button">Reset dimensions</button>
+          </div>
+          <div id="ss-story-options" class="form-stack" hidden>
+            <div class="panel-label">STORY LAYOUT</div>
+            <label>Screenshot position
+              <select id="ss-story-position"><option value="top">Top</option><option value="center" selected>Center</option><option value="bottom">Bottom</option></select>
+            </label>
+          </div>
+          <label>Image fit
+            <select id="ss-fit-mode">
+              <option value="cover">Fill canvas (crop)</option>
+              <option value="contain" selected>Fit entire image</option>
+            </select>
+          </label>
+          <label id="ss-ig-square-safe-label" class="checkbox-row"><input id="ss-ig-square-safe" type="checkbox"> Protect content from square cropping on Instagram</label>
+          <span id="ss-ig-square-safe-hint" class="hint-text">Off: larger post with narrower sides in the portrait feed. On: keep content inside the central square for square crops.</span>
+          <div class="tool-group" style="margin-bottom:0">
+            <div class="row-between">
+              <span class="panel-label" style="margin:0">ADJUST SCREENSHOT</span>
+              <button id="ss-reset-pos" class="btn-ghost btn-sm" type="button">Reset</button>
+            </div>
+            <label>Zoom: <strong id="ss-zoom-val" class="mono">100%</strong>
+              <input id="ss-zoom" type="range" min="50" max="250" step="1" value="100">
+            </label>
+            <span class="hint-text">Drag the image to reposition it. Use Zoom to resize.</span>
+          </div>
+          <div id="ss-background-controls" class="form-stack" hidden>
+            <label>Canvas background <input id="ss-bg-color" type="color" value="#F1F5F8"></label>
+            <button id="ss-bg-apply" class="btn-ghost btn-sm" type="button">Apply color</button>
+            <label>Background image <input id="ss-bg-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <button id="ss-bg-clear" class="btn-ghost btn-sm" type="button">Remove custom background</button>
+            <span class="hint-text">Fills the canvas behind the capture. The source image stays unchanged.</span>
+          </div>
+          <div id="ss-move-guards" class="form-stack">
+            <div class="row-gap">
+              <label>Top guard (px)<input id="ss-guard-top" type="number" min="0" max="400" value="64"></label>
+              <label>Bottom guard (px)<input id="ss-guard-bottom" type="number" min="0" max="400" value="64"></label>
+            </div>
+            <span class="hint-text">Visual guides only. Move the capture freely.</span>
+          </div>
+          <div class="row-gap">
+            <button id="ss-send-branding" class="btn-ghost btn-sm flex-1" type="button">Send to Branding</button>
+            <button id="ss-send-watermark" class="btn-ghost btn-sm flex-1" type="button">Send to Watermark</button>
+          </div>
+          <label class="checkbox-row"><input id="ss-safe-area" type="checkbox"> Show Safe Area Preview</label>
+
+          <hr>
+          <div id="capture-export-heading" class="panel-label">EXPORT</div>
+          <button id="ss-export-png" class="btn-primary" type="button">Export PNG</button>
+          <div class="row-gap">
+            <button id="ss-export-jpg" class="btn-ghost flex-1" type="button">Export JPG</button>
+            <button id="ss-export-webp" class="btn-ghost flex-1" type="button">Export WebP</button>
+            <button id="ss-copy-clip" class="btn-ghost flex-1" type="button">Copy</button>
+          </div>
+          <button id="ss-save-lib" class="btn-ghost" type="button">Save to Projects</button>
+          <details class="batch-export">
+            <summary>Multi-export · formats &amp; platforms</summary>
+            <fieldset>
+              <legend>File types</legend>
+              <label class="checkbox-row"><input class="batch-type" type="checkbox" value="png" checked> PNG</label>
+              <label class="checkbox-row"><input class="batch-type" type="checkbox" value="jpg" checked> JPG</label>
+              <label class="checkbox-row"><input class="batch-type" type="checkbox" value="webp"> WebP</label>
+              <label class="checkbox-row"><input class="batch-type" type="checkbox" value="pdf"> PDF</label>
+            </fieldset>
+            <fieldset>
+              <legend>Sizes</legend>
+              <label class="checkbox-row"><input class="batch-preset" type="checkbox" value="auto" checked> Original / auto fit</label>
+              <label class="checkbox-row"><input class="batch-preset" type="checkbox" value="ig-portrait" checked> Instagram portrait · 1080 × 1350</label>
+              <label class="checkbox-row"><input class="batch-preset" type="checkbox" value="ig-square"> Instagram square · 1080 × 1080</label>
+              <label class="checkbox-row"><input class="batch-preset" type="checkbox" value="ig-stories"> Stories / TikTok · 1080 × 1920</label>
+              <label class="checkbox-row"><input class="batch-preset" type="checkbox" value="li-land"> LinkedIn landscape · 1200 × 627</label>
+              <label class="checkbox-row"><input class="batch-preset" type="checkbox" value="x-land"> X landscape · 1600 × 900</label>
+            </fieldset>
+            <button id="ss-export-batch" class="btn-primary" type="button">Export selected ZIP</button>
+            <progress id="ss-export-progress" max="100" value="0" hidden></progress>
+            <p id="ss-export-status" class="hint-text" role="status">Fixed sizes fit the entire capture inside the selected format.</p>
+          </details>
+
+          <div id="post-text-box" hidden>
+            <hr>
+            <div class="row-between mb-6"><span class="panel-label">POST TEXT &amp; ENGAGEMENTS</span><button id="btn-copy-post-text" class="btn-ghost btn-sm" type="button">Copy</button></div>
+            <textarea id="post-text-area" rows="5" readonly></textarea>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== 2. VIDEO STUDIO ==================== -->
+    <section id="panel-video" class="studio-grid" hidden>
+      <aside class="side-panel">
+        <div class="panel-label">SOURCE</div>
+        <div class="segmented mb-12" id="vid-source-tabs">
+          <button data-vsrc="social" aria-pressed="true" type="button">Social</button>
+          <button data-vsrc="tv" aria-pressed="false" type="button">TV / VOD</button>
+          <button data-vsrc="ads" aria-pressed="false" type="button">Ads</button>
+        </div>
+
+        <label class="btn-ghost file-btn mb-12" style="width:100%">Load Local Video File<input id="video-file-input" type="file" accept="video/*" hidden></label>
+        <div class="video-link-tools">
+          <label>Video link
+            <input id="video-url-input" type="url" inputmode="url" placeholder="https://…" aria-label="Video link">
+          </label>
+          <div class="row-gap">
+            <button id="video-url-load" class="btn-primary btn-sm flex-1" type="button">Add link</button>
+            <button id="video-url-open-tab" class="btn-ghost btn-sm" type="button" hidden>Open source</button>
+          </div>
+          <p id="video-link-status" class="hint-text" role="status">Paste a video link to preview it here. YouTube asks for one-time site permission; other sites may block embedded playback.</p>
+        </div>
+
+        <div id="vid-tv-fields" class="form-stack mb-12" hidden>
+          <label>TV Channel<input id="tv-channel" placeholder="e.g. Pro TV / Digi24"></label>
+          <label>Show / Program<input id="tv-show" placeholder="e.g. Evening News"></label>
+          <label>Stream Mode
+            <select id="tv-mode"><option value="vod">Video On-Demand (VOD)</option><option value="live">LIVE Stream</option></select>
+          </label>
+          <label>Source URL<input id="tv-url" placeholder="https://..."></label>
+          <button id="tv-save-btn" class="btn-ghost btn-sm" type="button">Log TV Metadata to Projects</button>
+        </div>
+
+        <hr>
+        <div class="panel-label">CONTEXTUAL TOOLS</div>
+        <div class="form-stack">
+          <div class="row-gap">
+            <button id="vid-step-back" class="btn-ghost btn-sm flex-1" type="button">−1 Frame</button>
+            <button id="vid-step-fwd" class="btn-ghost btn-sm flex-1" type="button">+1 Frame</button>
+          </div>
+          <div class="row-gap">
+            <button id="vid-set-start" class="btn-ghost btn-sm flex-1" type="button">Mark Start</button>
+            <button id="vid-set-end" class="btn-ghost btn-sm flex-1" type="button">Mark End</button>
+          </div>
+          <button id="vid-thumb" class="btn-ghost btn-sm" type="button">Capture Thumbnail (PNG)</button>
+          <label class="checkbox-row"><input id="vid-reframe-toggle" type="checkbox"> Vertical 9:16 Reframe Guide</label>
+          <label>Reframe Pan X <input id="vid-pan-x" type="range" min="-50" max="50" value="0"></label>
+          <label class="btn-ghost btn-sm file-btn">Import Subtitles (SRT / VTT)<input id="vid-sub-input" type="file" accept=".srt,.vtt" hidden></label>
+        </div>
+      </aside>
+
+      <div class="center-canvas">
+        <div class="canvas-header">
+          <span class="panel-label">VIDEO PREVIEW</span>
+          <span id="vid-duration-badge" class="mono-badge">Duration: 00:00:15</span>
+        </div>
+        <section class="screen-recorder" aria-label="Screen recording">
+          <div class="screen-recorder-title"><strong>Screen recording</strong><span>Choose a screen, window or browser tab.</span></div>
+          <label class="checkbox-row"><input id="screen-record-audio" type="checkbox" checked> Include shared audio when available</label>
+          <div class="row-gap"><button id="screen-record-start" class="btn-primary btn-sm" type="button">Record screen</button><button id="screen-record-stop" class="btn-ghost btn-sm" type="button" hidden>Stop &amp; save</button><strong id="screen-record-clock" class="mono" hidden>00:00:00</strong></div>
+          <p id="screen-record-status" class="hint-text" role="status">Select audio in the browser sharing dialog if available. The recording saves to your PC.</p>
+        </section>
+        <div class="video-stage">
+          <video id="studio-video" controls playsinline></video>
+          <iframe id="studio-video-embed" title="Linked video preview" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+          <div id="reframe-guide" class="reframe-guide" hidden>9:16</div>
+          <div id="subtitle-overlay" class="subtitle-overlay" hidden></div>
+        </div>
+        <canvas id="waveform-canvas" width="760" height="68" class="waveform"></canvas>
+        <p id="vid-status" class="muted mt-12">Load a local video or use Quick Popup on any supported web player (YouTube, X, Instagram, TikTok, Twitch, TV VOD).</p>
+        <progress id="vid-export-progress" max="100" value="0" hidden></progress>
+      </div>
+
+      <aside class="inspector-panel">
+        <div class="panel-label">CLIP SETTINGS</div>
+        <div class="form-stack">
+          <label>Start Time (HH:MM:SS)
+            <input id="vid-start" class="mono-input" value="00:00:00" maxlength="8" placeholder="00:00:00">
+          </label>
+          <label>End Time (HH:MM:SS)
+            <input id="vid-end" class="mono-input" value="00:00:15" maxlength="8" placeholder="00:00:15">
+          </label>
+          <div class="duration-pill">
+            <span>Clip Duration</span>
+            <strong id="vid-calc-duration" class="mono">00:00:15</strong>
+          </div>
+          <label>File Name (auto .mp4)
+            <input id="vid-filename" placeholder="clip-title">
+          </label>
+          <label>Quality
+            <select id="vid-quality">
+              <option value="original">Original Quality (No Upscale)</option>
+              <option value="480">480p</option>
+              <option value="720">720p HD</option>
+              <option value="1080">1080p Full HD</option>
+              <option value="1440">1440p QHD</option>
+              <option value="2160">2160p 4K</option>
+            </select>
+          </label>
+          <label>Audio
+            <select id="vid-audio">
+              <option value="on">Audio On</option>
+              <option value="off">Audio Off (Mute)</option>
+            </select>
+          </label>
+          <label>Volume <input id="vid-volume" type="range" min="0" max="1" step="0.05" value="1"></label>
+          <details class="menu-group" ><summary>Video watermark</summary><div class="form-stack">
+          <label class="checkbox-row"><input id="vid-watermark" type="checkbox"> Apply Watermark Studio layers to local video</label>
+          <p class="hint-text">Local files only · records in real time at the source dimensions.</p>
+          <label>Watermark start (optional, HH:MM:SS)<input id="vid-watermark-start" class="mono-input" placeholder="Clip start"></label>
+          <label>Watermark end (optional, HH:MM:SS)<input id="vid-watermark-end" class="mono-input" placeholder="Clip end"></label>
+          </div></details>
+          <hr>
+          <button id="vid-download-btn" class="btn-primary" type="button">Download Clip</button>
+          <button id="vid-save-lib" class="btn-ghost" type="button">Save Clip Metadata to Projects</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== 3. BRANDING STUDIO ==================== -->
+    <section id="panel-branding" class="studio-grid" hidden>
+      <aside class="side-panel">
+        <div class="panel-label">BRAND IDENTITY</div>
+        <div class="form-stack">
+          <label>Client / Brand Name<input id="brand-client" value="DECUPAT"></label>
+          <div class="row-gap">
+            <label class="btn-ghost btn-sm file-btn flex-1">Upload Logo (PNG/JPG/WebP/SVG)<input id="brand-logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+            <button id="brand-logo-clear" class="btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <label>Logo Width: <strong id="brand-logo-pct-val" class="mono">40%</strong>
+            <input id="brand-logo-pct" type="range" min="5" max="40" step="1" value="40">
+          </label>
+          <label>Logo Position
+            <select id="brand-logo-pos">
+              <option value="bottom-center">Bottom Center (Default)</option>
+              <option value="top-center">Top Center</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-right">Bottom Right</option>
+            </select>
+          </label>
+          <label>Logo Opacity <input id="brand-logo-opacity" type="range" min="0.1" max="1" step="0.05" value="1"></label>
+
+          <hr>
+          <details><summary>Post branding box</summary>
+          <div id="ss-post-branding-options" class="form-stack">
+            <label class="checkbox-row"><input id="ss-post-branding" type="checkbox"> Branding box below post</label>
+            <div id="ss-post-branding-fields" class="form-stack" hidden>
+              <label>Note<textarea id="ss-post-note" rows="3" maxlength="500" placeholder="Add a note below the post"></textarea></label>
+              <div class="row-gap">
+                <label class="flex-1">Text size (px)<input id="ss-post-text-size" type="number" min="16" max="64" value="34"></label>
+                <label>Text color<input id="ss-post-text-color" type="color" value="#FFFFFF"></label>
+              </div>
+              <div class="row-gap">
+                <label class="flex-1">Text alignment
+                  <select id="ss-post-text-align">
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </label>
+                <label class="checkbox-row"><input id="ss-post-text-bold" type="checkbox"> Bold</label>
+              </div>
+              <label class="checkbox-row"><input id="ss-post-logo-enabled" type="checkbox"> Show uploaded logo in box</label>
+              <label>Logo position
+                <select id="ss-post-logo-position">
+                  <option value="left-center">Left centered</option>
+                  <option value="center">Centered</option>
+                  <option value="right-center">Right centered</option>
+                </select>
+              </label>
+              <label>Box height (px)<input id="ss-post-box-height" type="number" min="120" max="720" value="720"></label>
+              <span class="hint-text">Set the box color or image in Branding.</span>
+            </div>
+          </div>
+          </details>
+          <details><summary>Story logo</summary>
+            <label>Screenshot position<select id="brand-story-position"><option value="top">Top</option><option value="center" selected>Center</option><option value="bottom">Bottom</option></select></label>
+            <label class="checkbox-row"><input id="ss-story-logo-enabled" type="checkbox"> Add logo to Story</label>
+            <label>Logo position
+              <select id="ss-story-logo-position"><option value="auto">Automatic · opposite screenshot</option><option value="top">Top</option><option value="bottom">Bottom</option></select>
+            </label>
+            <label class="btn-ghost btn-sm file-btn">Upload Story logo<input id="ss-story-logo-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+            <span id="ss-story-logo-status" class="hint-text">Uses the logo from Branding if no Story logo is uploaded.</span>
+            <button id="ss-story-logo-clear" class="btn-ghost btn-sm" type="button">Use Branding logo</button>
+          </details>
+          <hr>
+          <div class="panel-label">BACKGROUND</div>
+          <details class="menu-group" ><summary>Background settings</summary><div class="form-stack">
+          <label>Background Type
+            <select id="brand-bg-type">
+              <option value="original">Original Background</option>
+              <option value="transparent">Transparent (PNG)</option>
+              <option value="solid">Solid Color</option>
+              <option value="linear">Linear Gradient</option>
+              <option value="radial">Radial Gradient</option>
+              <option value="image">Custom Image</option>
+              <option value="blur">Blurred Capture</option>
+            </select>
+          </label>
+          <div class="row-gap">
+            <label>Color 1<input id="brand-bg-1" type="color" value="#FFFFFF"></label>
+            <label>Color 2<input id="brand-bg-2" type="color" value="#E5E2E0"></label>
+          </div>
+          <label>Background image<input id="brand-bg-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <button id="brand-bg-clear" class="btn-ghost btn-sm" type="button">Remove background image</button>
+          <label>Image fit<select id="brand-bg-fit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
+          <label>Background opacity<input id="brand-bg-opacity" type="range" min="0" max="1" step="0.05" value="1"></label>
+          <label>Blur intensity (px)<input id="brand-bg-blur" type="range" min="0" max="80" step="1" value="25"></label>
+          <label>Padding (px) <input id="brand-padding" type="range" min="0" max="160" value="0"></label>
+          </div></details>
+        </div>
+      </aside>
+
+      <div class="center-canvas">
+        <div class="canvas-header">
+          <span class="panel-label">LIVE BRANDING PREVIEW</span>
+          <div class="segmented" id="brand-preview-format">
+            <button data-bformat="square" aria-pressed="false" type="button">Square</button>
+            <button data-bformat="story" aria-pressed="false" type="button">Story</button>
+            <button data-bformat="landscape" aria-pressed="false" type="button">Landscape</button>
+            <button data-bformat="original" aria-pressed="false" type="button">Original</button>
+            <button data-bformat="portrait" aria-pressed="true" type="button">Portrait (1080×1350)</button>
+          </div>
+        </div>
+        <div class="canvas-stage">
+          <canvas id="branding-preview-canvas" width="1080" height="1350"></canvas>
+          <div class="row-gap branding-source-actions">
+            <label class="btn-ghost btn-sm file-btn">Upload image<input id="branding-source-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+            <button id="branding-use-capture" class="btn-ghost btn-sm" type="button">Use current capture</button>
+            <span id="branding-source-status" class="hint-text">Upload an image, paste one, or use the current capture.</span>
+          </div>
+          <div class="row-gap branding-export-actions">
+            <button id="brand-export-png" class="btn-primary btn-sm" type="button">Export PNG</button>
+            <button id="brand-export-jpg" class="btn-ghost btn-sm" type="button">Export JPG</button>
+            <button id="brand-export-webp" class="btn-ghost btn-sm" type="button">Export WebP</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-panel">
+        <div class="panel-label">HEADER &amp; FOOTER</div>
+        <div class="form-stack">
+          <details class="menu-group" ><summary>Header</summary><div class="form-stack">
+          <label class="checkbox-row"><input id="brand-header-on" type="checkbox"> Enable header</label>
+          <div class="row-gap"><label>Header color<input id="brand-header-color" type="color" value="#292f36"></label><label>Height (px)<input id="brand-header-height" type="number" value="200" min="0" max="720"></label></div>
+          <label>Header text<input id="brand-header-text" type="text" maxlength="180" placeholder="Optional header text"></label>
+          <label>Header text color<input id="brand-header-text-color" type="color" value="#ffffff"></label>
+          <label class="checkbox-row"><input id="brand-header-logo" type="checkbox"> Show uploaded logo in header</label>
+          <div class="row-gap"><label class="btn-ghost btn-sm file-btn flex-1">Upload header image<input id="brand-header-img-input" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button id="brand-header-img-clear" class="btn-ghost btn-sm" type="button">Clear</button></div>
+          <label>Header image fit<select id="brand-header-img-fit"><option value="contain">Contain</option><option value="cover">Cover</option></select></label>
+          </div></details>
+          <hr>
+          <details class="menu-group" open><summary>Footer</summary><div class="form-stack">
+          <label class="checkbox-row"><input id="brand-footer-on" type="checkbox" checked> Enable Export Footer</label>
+          <div class="row-gap">
+            <label>Footer Color<input id="brand-footer-color" type="color" value="#292F36"></label>
+            <label>Height (<span id="brand-footer-fmt-label">Portrait</span> px)
+              <input id="brand-footer-h" type="number" value="270" min="80" max="720">
+            </label>
+          </div>
+          <button id="brand-ig-portrait-fit" class="btn-ghost btn-sm" type="button">IG Portrait: 1080 content + 270 footer</button>
+          <div class="row-gap">
+            <label class="btn-ghost btn-sm file-btn flex-1">Upload Footer Image<input id="brand-footer-img-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+            <button id="brand-footer-img-clear" class="btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <label>Footer Image Fit
+            <select id="brand-footer-img-fit">
+              <option value="cover">Cover (Fill Footer Area)</option>
+              <option value="contain">Contain (Fit Full Image)</option>
+              <option value="auto-height">Auto Height (Match Ratio)</option>
+            </select>
+          </label>
+          <div class="footer-preview-box">
+            <span class="muted">Custom Footer Image</span>
+            <img id="brand-footer-img-preview" alt="" hidden>
+          </div>
+
+          </div></details>
+          <hr>
+          <div class="panel-label">CONTRAST</div>
+          <div id="contrast-badge" class="contrast-box">Contrast check ready</div>
+
+          <button id="brand-save-ws" class="btn-primary mt-12" type="button">Save Brand Preset to Workspace</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== 4. PROJECTS & WORKSPACES ==================== -->
+    <section id="panel-watermark" class="studio-grid watermark-grid" hidden>
+      <div class="center-canvas watermark-center">
+        <div class="canvas-header"><span class="panel-label">WATERMARK STUDIO</span><span id="wm-dimensions" class="mono-badge">No image loaded</span></div>
+        <div class="watermark-stage" id="wm-drop-zone">
+          <canvas id="wm-canvas" width="1080" height="720"></canvas>
+          <p id="wm-empty" class="hint-text">Upload or drop an image here, or use the current capture.</p>
+        </div>
+        <div class="row-gap watermark-actions">
+          <label class="btn-ghost btn-sm file-btn">Upload image<input id="wm-source" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+          <button id="wm-use-capture" class="btn-ghost btn-sm" type="button">Use current capture</button>
+          <button id="wm-send-branding" class="btn-ghost btn-sm" type="button">Send to Branding</button>
+        </div>
+      </div>
+      <aside class="inspector-panel">
+        <div class="panel-label">WATERMARK</div>
+        <div class="form-stack">
+          <label>Watermark layers<select id="wm-layers" aria-label="Watermark layers"></select></label>
+          <details class="menu-group" ><summary>Manage layers</summary><div class="form-stack">
+          <div class="row-gap watermark-layer-controls">
+            <button id="wm-layer-add" class="btn-ghost btn-sm" type="button">Add</button>
+            <button id="wm-layer-duplicate" class="btn-ghost btn-sm" type="button">Duplicate</button>
+            <button id="wm-layer-up" class="btn-ghost btn-sm" type="button" title="Move layer up">↑</button>
+            <button id="wm-layer-down" class="btn-ghost btn-sm" type="button" title="Move layer down">↓</button>
+            <button id="wm-layer-delete" class="btn-ghost btn-sm" type="button">Delete</button>
+          </div>
+          <label>Layer name<input id="wm-layer-name" maxlength="80" value="Watermark 1"></label>
+          <label class="checkbox-row"><input id="wm-layer-visible" type="checkbox" checked> Layer visible</label>
+          </div></details>
+          <label>Watermark image<input id="wm-upload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          <span id="wm-file-name" class="hint-text">Upload a logo or signature.</span>
+          <button id="wm-clear" class="btn-ghost btn-sm" type="button">Remove watermark image</button>
+          <label>Type<select id="wm-type"><option value="image">Uploaded image</option><option value="text">Text</option></select></label>
+          <label>Text<input id="wm-text" type="text" maxlength="120" placeholder="Your watermark"></label>
+          <label>Text color<input id="wm-color" type="color" value="#ffffff"></label>
+          <label>Layout<select id="wm-layout"><option value="single">Single</option><option value="repeat">Repeated across image</option></select></label>
+          <details class="menu-group" open><summary>Position & appearance</summary><div class="form-stack">
+          <label>Blend mode<select id="wm-blend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft Light</option><option value="difference">Difference</option></select></label>
+          <label>Position<select id="wm-position"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="bottom-center">Bottom center</option><option value="center">Center</option><option value="top-left">Top left</option><option value="top-center">Top center</option><option value="top-right">Top right</option><option value="center-left">Center left</option><option value="center-right">Center right</option></select></label>
+          <label>Opacity <input id="wm-opacity" type="range" min="0" max="100" value="45"></label>
+          <label>Size <input id="wm-size" type="range" min="5" max="75" value="25"></label>
+          <label>Rotation <input id="wm-rotation" type="range" min="-180" max="180" value="0"></label>
+          <label>Pattern spacing <input id="wm-spacing" type="range" min="0" max="150" value="40"></label>
+          </div></details>
+          <div class="row-gap"><button id="wm-export-png" class="btn-primary flex-1" type="button">Export PNG</button><button id="wm-export-jpg" class="btn-ghost flex-1" type="button">Export JPG</button><button id="wm-export-webp" class="btn-ghost flex-1" type="button">WebP</button></div>
+          <details class="batch-export">
+            <summary>Batch watermark</summary>
+            <label>Select images<input id="wm-batch-files" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+            <label>Output<select id="wm-batch-format"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></label>
+            <div class="row-gap"><button id="wm-batch-export" class="btn-primary flex-1" type="button">Export ZIP</button><button id="wm-batch-cancel" class="btn-ghost" type="button" hidden>Cancel</button></div>
+            <progress id="wm-batch-progress" value="0" max="100" hidden></progress>
+            <p id="wm-batch-status" class="hint-text" role="status">Each image keeps its original dimensions.</p>
+          </details>
+        </div>
+      </aside>
+    </section>
+
+    <section id="panel-projects" class="studio-grid" hidden>
+      <aside class="side-panel">
+        <div class="panel-label">WORKSPACES</div>
+        <button id="btn-create-ws" class="btn-primary mb-12" style="width:100%" type="button">+ New Workspace</button>
+        <div id="ws-list" class="form-stack"></div>
+      </aside>
+
+      <div class="center-canvas">
+        <div class="canvas-header">
+          <span class="panel-label">PROJECT LIBRARY</span>
+          <div class="row-gap">
+            <input id="lib-search" placeholder="Search title, platform, client, tags…">
+            <select id="lib-filter-type">
+              <option value="all">All Assets</option>
+              <option value="screenshot">Screenshots</option>
+              <option value="video">Video Clips</option>
+              <option value="article">Articles</option>
+              <option value="tv">TV Clips</option>
+              <option value="ad">Ad Creatives</option>
+            </select>
+          </div>
+        </div>
+        <div id="ws-dashboard-stats" class="stats-grid"></div>
+        <div id="lib-items" class="card-grid"></div>
+      </div>
+
+      <aside class="inspector-panel">
+        <div class="panel-label">REPORTS &amp; EXPORT</div>
+        <div class="form-stack">
+          <p class="muted">Export metadata for all items in the active workspace as a structured CSV report.</p>
+          <button id="lib-export-csv" class="btn-primary" type="button">Export CSV Report</button>
+          <hr>
+          <div class="panel-label">LOCAL AUTOSAVE</div>
+          <p class="muted">All workspaces, brand presets, and assets autosave locally in IndexedDB. Configure a custom laptop folder in Settings.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settings-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <button id="settings-x" class="modal-x" type="button" aria-label="Close">✕</button>
+      <h2 id="settings-title" style="margin-top:0">Studio Settings</h2>
+      <div class="grid-2">
+        <div class="form-stack">
+          <strong>Local Save Folder (Custom Folder on Laptop)</strong>
+          <label>Default post capture margin
+            <select id="set-capture-margin"><option value="0">0 px</option><option value="3">3 px</option><option value="8">8 px</option><option value="16">16 px</option></select>
+          </label>
+          <p id="save-folder-status" class="muted">No folder selected (exports use browser Downloads).</p>
+          <p class="muted">Choose a real folder such as <strong>Documents\DECUPAT</strong>. Windows locations such as This PC, Quick Access, or a drive root cannot be selected directly.</p>
+          <div class="row-gap">
+            <button id="set-choose-folder" class="btn-primary btn-sm" type="button">Choose Save Folder</button>
+            <button id="set-sync-folder" class="btn-ghost btn-sm" type="button">Sync Now</button>
+            <button id="set-clear-folder" class="btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <label class="checkbox-row"><input id="set-autosync-folder" type="checkbox" checked> Auto-sync workspaces.json</label>
+          <hr>
+          <strong>Configuration Backup (JSON)</strong>
+          <div class="row-gap">
+            <button id="set-export-json" class="btn-ghost btn-sm" type="button">Export JSON</button>
+            <label class="btn-ghost btn-sm file-btn">Import JSON<input id="set-import-json" type="file" accept=".json" hidden></label>
+          </div>
+          <p id="storage-usage" class="muted">Calculating local storage…</p>
+          <p class="muted">Shortcuts: <code>Alt+Shift+D</code> Studio · <code>Alt+Shift+S</code> Capture · <code>Alt+Shift+B</code> Floating Bar</p>
+        </div>
+        <div class="form-stack">
+          <div class="row-between">
+            <strong>Changelog · DECUPAT v1.3.0</strong>
+          </div>
+          <div class="signature-motion-frame"><span class="signature-motion" role="img" aria-label="DECUPAT animated signature"></span></div>
+          <div id="version-history-list" class="muted"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- DELETE WORKSPACE CONFIRMATION MODAL -->
+  <div id="delete-ws-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <h3>Delete Workspace?</h3>
+      <p id="delete-ws-summary" class="muted"></p>
+      <div class="row-gap" style="justify-content:flex-end">
+        <button id="delete-ws-cancel" class="btn-ghost" type="button">Cancel</button>
+        <button id="delete-ws-confirm" class="btn-primary" type="button">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="themes.js"></script>
+  <script src="db.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="pdf-export.js"></script>
+  <script src="watermark.js"></script>
+  <script src="video-watermark.js"></script>
+  <script src="studio.js"></script>
+  <script src="screen-recorder.js"></script>
+</body>
+</html>
